@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاموس عربي - انجليزي</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+body{font-family:sans-serif;background:#f3f0ff;margin:0;padding:15px}
+h1{color:#6d28d9;text-align:center}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #ddd;font-size:16px}
+.card{background:#fff;padding:15px;border-radius:15px;margin-top:15px;box-shadow:0 2px 10px #0001}
+button{background:#6d28d9;color:#fff;border:0;padding:10px 15px;border-radius:10px;width:100%;margin-top:10px;font-size:16px}
+</style>
+</head>
+<body>
+<h1>📚 قاموس عربي - انجليزي</h1>
+<button onclick="login()">تسجيل دخول بـ Pi</button>
+<p id="user">لم تسجل دخول بعد</p>
+<input id="search" placeholder="ابحث عن كلمة... مثلا كتاب" oninput="searchWord()">
+<div id="result"></div>
+
+<div class="card">
+<h3>🌟 كلمة اليوم</h3>
+<p><b>Book</b> = كتاب</p>
+<p>مثال: I read a book every day.</p>
+<button onclick="getReward()">احصل على مكافأة 0.1 Pi</button>
+</div>
+
+<div class="card">
+<h3>📝 اختبار سريع</h3>
+<p>ما معنى كلمة Apple ؟</p>
+<button onclick="alert('صح! تفاحة 🍎')">تفاحة</button>
+<button onclick="alert('غلط، حاول تاني')">موز</button>
+</div>
+
+<script>
+const Pi = window.Pi;
+Pi.init({ version: "2.0", sandbox: true });
+
+const words = [
+ {en:"Book", ar:"كتاب", ex:"I read a book."},
+ {en:"Apple", ar:"تفاحة", ex:"I eat an apple."},
+ {en:"Hello", ar:"مرحبا", ex:"Hello, how are you?"},
+ {en:"Water", ar:"ماء", ex:"I drink water."},
+ {en:"House", ar:"بيت", ex:"This is my house."},
+];
+
+function searchWord(){
+  let q = document.getElementById("search").value.toLowerCase();
+  let found = words.find(w => w.en.toLowerCase().includes(q) || w.ar.includes(q));
+  document.getElementById("result").innerHTML = found ?
+  `<div class="card"><h2>${found.en} = ${found.ar}</h2><p>${found.ex}</p></div>` :
+  `<div class="card">مش لاقي الكلمة دي، جرب كلمة تانية</div>`;
+}
+
+async function login(){
+  try{
+    const auth = await Pi.authenticate(['username','payments'], onIncompletePaymentFound);
+    document.getElementById("user").innerText = "أهلا " + auth.user.username;
+  }catch(e){ alert("فشل تسجيل الدخول"); }
+}
+
+function onIncompletePaymentFound(payment){ console.log(payment); }
+
+async function getReward(){
+  alert("تم طلب المكافأة! الباك هيبعتلك 0.1 Test-Pi");
+  // الباك هيبعت هنا عن طريق /reward
+  fetch("/reward", {method:"POST"});
+}
+</script>
+</body>
+</html>
